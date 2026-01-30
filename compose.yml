@@ -1,0 +1,136 @@
+services:
+  db:
+    container_name: postgresql
+    image: postgres:latest
+    env_file: ./db/conf/.env
+    volumes:
+      - ./db/postgresql_volume:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    restart: always
+
+  pgadmin:
+    container_name: pgadmin
+    image: dpage/pgadmin4
+    restart: always
+    volumes:
+      - ./pgadmin/pgadmin_volume:/var/lib/pgadmin
+    env_file:
+      - ./pgadmin/conf/.env
+    ports:
+      - 8081:80
+    depends_on:
+      - db
+
+  nginx:
+    container_name: nginx
+    build: ./backend/nginx
+    image: nginx:latest
+    pull_policy: never
+    ports:
+      - 81:81
+      - 82:82
+      - 83:83
+    volumes:
+      - web1_socket_volume:/web1/tmp
+      - web2_socket_volume:/web2/tmp
+      - web3_socket_volume:/web3/tmp
+    depends_on:
+      - web1
+      - web2
+      - web3
+
+  web1:
+    container_name: web1
+    image: web1:latest
+    pull_policy: never
+    build:
+      context: ./backend/web1
+      dockerfile: Dockerfile
+    ports:
+      - 1111:1111
+    volumes:
+      - ./backend/web1:/web1
+      - web1_socket_volume:/web1/tmp
+    environment:
+      APP_NAME: web1
+    depends_on:
+      - db
+    tty: true
+    stdin_open: true
+    command:  >
+      bash -c "
+        rm -rf /web1/tmp/{pids,sockets} &&
+        mkdir -p /web1/tmp/{pids,sockets} &&
+        rails db:migrate &&
+        bundle exec pumactl start
+      "
+
+  web2:
+    container_name: web2
+    image: web2:latest
+    build:
+      context: ./backend/web2
+      dockerfile: Dockerfile
+    pull_policy: never
+    ports:
+      - 2222:2222
+    volumes:
+      - ./backend/web2:/web2
+      - web2_socket_volume:/web2/tmp
+    environment:
+      APP_NAME: web2
+    depends_on:
+      - db
+    tty: true
+    stdin_open: true
+    command:  >
+      bash -c "
+        rm -rf /web2/tmp/{pids,sockets} &&
+        mkdir -p /web2/tmp/{pids,sockets} &&
+        bundle exec pumactl start
+      "
+
+  web3:
+    container_name: web3
+    image: web3:latest
+    build:
+      context: ./backend/web3
+      dockerfile: Dockerfile
+    pull_policy: never
+    ports:
+      - 3333:3333
+    volumes:
+      - ./backend/web3:/web3
+      - web3_socket_volume:/web3/tmp
+    environment:
+      APP_NAME: web3
+    depends_on:
+      - db
+    tty: true
+    stdin_open: true
+    command:  >
+      bash -c "
+        rm -rf /web3/tmp/{pids,sockets} &&
+        mkdir -p /web3/tmp/{pids,sockets} &&
+        bundle exec pumactl start
+      "
+
+x-tmpfs-volume: &tmpfs-volume
+  driver: local
+  driver_opts:
+    type: tmpfs
+    device: tmpfs
+
+volumes:
+  web1_socket_volume:
+    name: web1_puma_socket
+    <<: *tmpfs-volume
+
+  web2_socket_volume:
+    name: web2_puma_socket
+    <<: *tmpfs-volume
+
+  web3_socket_volume:
+    name: web3_puma_socket
+    <<: *tmpfs-volume

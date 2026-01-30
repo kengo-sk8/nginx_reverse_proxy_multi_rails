@@ -1,0 +1,13 @@
+# Ruby関連
+.ruby-version
+
+# DB関連
+db/conf/.env
+db/postgresql_volume
+
+# pgAdmin関連
+pgadmin/conf/.env
+pgadmin/pgadmin_volume
+
+# その他
+.DS_Store

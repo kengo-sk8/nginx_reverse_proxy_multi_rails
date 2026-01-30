@@ -1,0 +1,111 @@
+<style>
+  .page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: radial-gradient(circle at top, #111827, #020617);
+  }
+
+  .card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+
+    background: rgba(17, 24, 39, 0.88);
+    backdrop-filter: blur(10px);
+
+    border-radius: 16px;
+    padding: 20px 24px;
+
+    width: min(520px, calc(100vw - 32px));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+
+    color: #e5e7eb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 34px 0;
+    color: #facc15;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 40px;
+
+    padding: 20px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .row:first-of-type {
+    border-top: none;
+  }
+
+  .label {
+    font-size: 20px;
+    font-weight: 650;
+    color: rgba(229, 231, 235, 0.55);
+    letter-spacing: 0.01em;
+  }
+
+  .value {
+    font-size: 20px;
+    font-weight: 650;
+    color: #f9fafb;
+    text-align: right;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    letter-spacing: 0.01em;
+  }
+
+  .pill {
+    display: inline-block;
+    margin-left: 18px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: white;
+    font-size: 18px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+</style>
+
+<div class="page-bg"></div>
+
+<div class="card">
+  <h1>Rails Application Information</h1>
+
+  <div class="row">
+    <div class="label">App</div>
+    <div class="value">
+      <span class="pill">Rails</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="label">Container</div>
+    <div class="value"><%= ENV.fetch("APP_NAME", "web2") %></div>
+  </div>
+
+  <div class="row">
+    <div class="label">Host</div>
+    <div class="value"><%= request.host_with_port %></div>
+  </div>
+
+  <div class="row">
+    <div class="label">Path</div>
+    <div class="value"><%= request.fullpath %></div>
+  </div>
+</div>
